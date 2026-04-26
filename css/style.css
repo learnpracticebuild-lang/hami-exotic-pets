@@ -1,0 +1,900 @@
+/* ============================================
+   哈蜜的异宠馆探险记 - Garry 风格视觉系统
+   ============================================ */
+
+/* 字体（CDN + 系统字体回退） */
+@import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Long+Cang&display=swap');
+
+:root {
+  /* 主色板 - 疯狂动物城阳光卡通调 */
+  --orange: #FF8C42;        /* 沙漠橙：主标题、强调 */
+  --cyan: #4ECDC4;          /* 绿洲青：主背景之一 */
+  --yellow: #FFD93D;        /* 阳光黄：高亮、按钮 */
+  --pink: #FF6B9D;          /* 哈蜜粉：装饰点缀 */
+  --navy: #2D3047;          /* 夜空深蓝：正文字色 */
+  --cream: #FFF8E7;         /* 奶油白：浅背景 */
+  --tomato: #FF5E5B;        /* 西红柿红：被咬特效 */
+  --mint: #95E1D3;          /* 薄荷绿：辅色 */
+  --grass: #5BC44A;         /* 草绿：Garry 同色系 */
+  --sky: #6EC5E9;           /* 天空蓝：天空背景 */
+
+  --shadow-sm: 0 4px 12px rgba(45, 48, 71, 0.15);
+  --shadow-md: 0 8px 24px rgba(45, 48, 71, 0.2);
+  --shadow-lg: 0 16px 48px rgba(45, 48, 71, 0.3);
+
+  /* 字体 */
+  --font-display: 'ZCOOL KuaiLe', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--navy);
+  background: #1a1a1a;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================
+   舞台容器 - 16:9 自适应居中
+   ============================================ */
+
+#stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #2a2a3a 0%, #0a0a14 100%);
+}
+
+#slides-wrap {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--cream);
+}
+
+/* ============================================
+   单页（slide）通用
+   ============================================ */
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(8%) scale(0.97);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.slide.prev-slide {
+  transform: translateX(-8%) scale(0.97);
+  opacity: 0;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 2;
+  transform: translateX(0) scale(1);
+}
+
+/* 进入动画：标题从上掉、照片弹入、按钮放大 */
+.slide.active .title { animation: drop-bounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.slide.active .subtitle { animation: fade-up 0.6s ease 0.2s backwards; }
+.slide.active .photo-card { animation: pop-rotate 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s backwards; }
+.slide.active .action-btn { animation: pulse-in 0.5s ease 0.5s backwards; }
+.slide.active .game-options { animation: fade-up 0.5s ease 0.3s backwards; }
+.slide.active .quote { animation: drop-bounce 1s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+
+@keyframes drop-bounce {
+  0% { transform: translateY(-40vh) rotate(-8deg); opacity: 0; }
+  60% { transform: translateY(2vh) rotate(2deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes fade-up {
+  from { transform: translateY(3vh); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pop-rotate {
+  0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+  60% { transform: scale(1.05) rotate(3deg); }
+  100% { transform: scale(1) rotate(var(--tilt, 0deg)); opacity: 1; }
+}
+
+@keyframes pulse-in {
+  0% { transform: scale(0); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* tilt 变量保留 */
+.photo-card.tilt-left { --tilt: -3deg; transform: rotate(-3deg); }
+.photo-card.tilt-right { --tilt: 3deg; transform: rotate(3deg); }
+
+/* 按钮持续呼吸 */
+.action-btn { animation: gentle-breathe 2.5s ease-in-out infinite; }
+@keyframes gentle-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.slide.active .action-btn { animation: pulse-in 0.5s ease 0.5s backwards, gentle-breathe 2.5s ease-in-out 1s infinite; }
+
+/* 装饰圆斑也轻微移动 */
+.slide::before { animation: drift-1 8s ease-in-out infinite; }
+.slide::after { animation: drift-2 10s ease-in-out infinite; }
+@keyframes drift-1 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(-3vmin, 4vmin) scale(1.1); }
+}
+@keyframes drift-2 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(3vmin, -3vmin) scale(0.95); }
+}
+
+/* 全屏背景星星层 */
+.bg-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+.bg-stars span {
+  position: absolute;
+  font-size: 3vmin;
+  opacity: 0.6;
+  animation: twinkle 3s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(1) rotate(0); opacity: 0.4; }
+  50% { transform: scale(1.3) rotate(180deg); opacity: 0.9; }
+}
+
+/* keyword 摇摆 */
+.keyword { animation: keyword-wiggle 2s ease-in-out infinite; }
+@keyframes keyword-wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg) scale(1.05); }
+}
+
+/* photo-card hover 抖动（鼓励小朋友点） */
+.photo-card { transition: transform 0.2s ease; }
+.photo-card:not(.flippable):hover { transform: scale(1.04) rotate(0); }
+.photo-card.flippable:hover { animation: jiggle 0.4s ease infinite; }
+@keyframes jiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-2deg) scale(1.03); }
+  75% { transform: rotate(2deg) scale(1.03); }
+}
+
+.slide-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 4vmin 6vmin 14vmin 6vmin;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vmin;
+}
+
+/* ============================================
+   各页背景主题色
+   ============================================ */
+
+.slide[data-theme="orange"] { background: linear-gradient(135deg, #FFB58A 0%, #FF8C42 100%); }
+.slide[data-theme="cyan"]   { background: linear-gradient(135deg, #95E1D3 0%, #4ECDC4 100%); }
+.slide[data-theme="yellow"] { background: linear-gradient(135deg, #FFE680 0%, #FFD93D 100%); }
+.slide[data-theme="pink"]   { background: linear-gradient(135deg, #FFB5CC 0%, #FF6B9D 100%); }
+.slide[data-theme="mint"]   { background: linear-gradient(135deg, #B5EBE0 0%, #95E1D3 100%); }
+.slide[data-theme="sky"]    { background: linear-gradient(135deg, #BCE4F5 0%, #6EC5E9 100%); }
+.slide[data-theme="navy"]   { background: linear-gradient(135deg, #4A5078 0%, #2D3047 100%); color: var(--cream); }
+.slide[data-theme="bite"]   { background: linear-gradient(135deg, #FFE3DC 0%, #FF5E5B 100%); }
+
+.slide[data-theme="navy"] .title,
+.slide[data-theme="navy"] .subtitle { color: var(--cream); }
+
+/* 装饰性圆斑（page background） */
+.slide::before {
+  content: '';
+  position: absolute;
+  width: 60vmin;
+  height: 60vmin;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  top: -25vmin;
+  right: -20vmin;
+  pointer-events: none;
+}
+.slide::after {
+  content: '';
+  position: absolute;
+  width: 50vmin;
+  height: 50vmin;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  bottom: -20vmin;
+  left: -15vmin;
+  pointer-events: none;
+}
+
+/* ============================================
+   标题文字
+   ============================================ */
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 9vmin, 120px);
+  line-height: 1.1;
+  text-align: center;
+  color: var(--navy);
+  text-shadow: 4px 4px 0 rgba(255,255,255,0.6);
+  letter-spacing: 0.05em;
+  position: relative;
+  z-index: 5;
+}
+
+.subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 4vmin, 48px);
+  text-align: center;
+  color: var(--navy);
+  opacity: 0.85;
+  position: relative;
+  z-index: 5;
+}
+
+.keyword {
+  display: inline-block;
+  padding: 0.1em 0.4em;
+  border-radius: 0.5em;
+  background: var(--yellow);
+  color: var(--navy);
+  box-shadow: 0 6px 0 var(--orange);
+  margin: 0 0.1em;
+  transform: rotate(-2deg);
+}
+
+/* ============================================
+   大互动按钮（≥120px 满足幼儿手指）
+   ============================================ */
+
+.action-btn {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4.5vmin, 56px);
+  padding: 1.5vmin 5vmin;
+  min-height: 12vmin;
+  min-width: 30vmin;
+  border: none;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--navy);
+  cursor: pointer;
+  box-shadow: 0 10px 0 var(--orange), var(--shadow-md);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  z-index: 10;
+  letter-spacing: 0.05em;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+}
+
+.action-btn:active {
+  transform: translateY(8px);
+  box-shadow: 0 2px 0 var(--orange), var(--shadow-sm);
+}
+
+.action-btn.pink {
+  background: var(--pink);
+  color: white;
+  box-shadow: 0 10px 0 #C84B7A, var(--shadow-md);
+}
+
+.action-btn.cyan {
+  background: var(--cyan);
+  color: white;
+  box-shadow: 0 10px 0 #2BA39B, var(--shadow-md);
+}
+
+/* ============================================
+   照片卡片
+   ============================================ */
+
+.photo-card {
+  position: relative;
+  border-radius: 4vmin;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  background: white;
+  padding: 2vmin;
+  border: 1vmin solid white;
+  max-width: 80vmin;
+  max-height: 60vmin;
+  z-index: 5;
+}
+
+.photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2vmin;
+  display: block;
+}
+
+.photo-card.tilt-left { transform: rotate(-3deg); }
+.photo-card.tilt-right { transform: rotate(3deg); }
+.photo-card.flippable {
+  cursor: pointer;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-style: preserve-3d;
+}
+.photo-card.flippable.flipped {
+  transform: rotateX(180deg);
+}
+
+/* ============================================
+   Garry 吉祥物（每页角落）
+   ============================================ */
+
+.garry-mascot {
+  position: absolute;
+  /* baike Gary is 1050x591, ratio ~16:9 */
+  width: 28vmin;
+  height: 16vmin;
+  background: url('../images/garry.png') center/contain no-repeat;
+  z-index: 6;
+  pointer-events: none;
+  animation: garry-slither 4s ease-in-out infinite;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));
+  transform-origin: center;
+}
+
+.garry-mascot.bottom-right {
+  bottom: 1vmin; right: 1vmin;
+  animation: garry-peek-right 4s ease-in-out infinite;
+}
+.garry-mascot.bottom-left {
+  bottom: 1vmin; left: 1vmin;
+  animation: garry-peek-left 4s ease-in-out infinite;
+}
+.garry-mascot.top-right {
+  top: 1vmin; right: 1vmin;
+  animation: garry-peek-right 4s ease-in-out infinite;
+}
+.garry-mascot.center {
+  width: 50vmin;
+  height: 28vmin;
+  position: relative;
+  bottom: auto; right: auto;
+  animation: garry-dance 2.5s ease-in-out infinite;
+}
+.garry-mascot.huge {
+  width: 55vmin;
+  height: 32vmin;
+  position: relative;
+  bottom: auto; right: auto;
+  animation: garry-show-off 3s ease-in-out infinite;
+  z-index: 5;
+}
+
+/* 整体悠然蛇行 */
+@keyframes garry-slither {
+  0%, 100% { transform: translateX(0) translateY(0) rotate(-2deg); }
+  25% { transform: translateX(0.8vmin) translateY(-0.6vmin) rotate(2deg); }
+  50% { transform: translateX(0) translateY(-1.2vmin) rotate(-1deg); }
+  75% { transform: translateX(-0.8vmin) translateY(-0.6vmin) rotate(1deg); }
+}
+
+/* 中心位置：开心蹦跳 + 缩放 */
+@keyframes garry-dance {
+  0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+  20% { transform: translateY(-2vmin) rotate(2deg) scale(1.04); }
+  50% { transform: translateY(-3vmin) rotate(-2deg) scale(1.06); }
+  80% { transform: translateY(-1.5vmin) rotate(3deg) scale(1.02); }
+}
+
+/* 角落："探出头"动作，每几秒往里一探 */
+@keyframes garry-peek-right {
+  0%, 100% { transform: translateX(2vmin) translateY(1vmin) rotate(8deg) scale(0.95); }
+  40% { transform: translateX(-1vmin) translateY(-0.5vmin) rotate(-5deg) scale(1); }
+  60% { transform: translateX(-1vmin) translateY(-0.5vmin) rotate(-5deg) scale(1); }
+}
+@keyframes garry-peek-left {
+  0%, 100% { transform: scaleX(-1) translateX(2vmin) translateY(1vmin) rotate(8deg) scale(0.95); }
+  40% { transform: scaleX(-1) translateX(-1vmin) translateY(-0.5vmin) rotate(-5deg) scale(1); }
+  60% { transform: scaleX(-1) translateX(-1vmin) translateY(-0.5vmin) rotate(-5deg) scale(1); }
+}
+
+/* 第2页"耍帅"姿态：缓慢左右摇摆 */
+@keyframes garry-show-off {
+  0%, 100% { transform: rotate(-4deg) scale(1); }
+  50% { transform: rotate(4deg) scale(1.04); }
+}
+
+/* 点击 Garry 触发的额外摇摆（覆盖 idle） */
+.garry-mascot.animate-shake { animation: garry-laugh 0.6s ease-in-out 3 !important; }
+@keyframes garry-laugh {
+  0%, 100% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-15deg) scale(1.1) translateY(-2vmin); }
+  40% { transform: rotate(15deg) scale(1.15) translateY(-3vmin); }
+  60% { transform: rotate(-10deg) scale(1.1) translateY(-1.5vmin); }
+  80% { transform: rotate(8deg) scale(1.05); }
+}
+
+/* 进入页面时 Garry 滑入动画 */
+.slide.active .garry-mascot.bottom-right,
+.slide.active .garry-mascot.top-right {
+  animation: garry-slide-in-right 0.8s ease-out backwards, garry-peek-right 4s ease-in-out 0.8s infinite;
+}
+.slide.active .garry-mascot.bottom-left {
+  animation: garry-slide-in-left 0.8s ease-out backwards, garry-peek-left 4s ease-in-out 0.8s infinite;
+}
+.slide.active .garry-mascot.center {
+  animation: garry-slide-in-bottom 0.8s ease-out backwards, garry-dance 2.5s ease-in-out 0.8s infinite;
+}
+.slide.active .garry-mascot.huge {
+  animation: garry-slide-in-bottom 1s ease-out backwards, garry-show-off 3s ease-in-out 1s infinite;
+}
+
+@keyframes garry-slide-in-right {
+  from { transform: translateX(50vmin) rotate(45deg); opacity: 0; }
+  to { transform: translateX(2vmin) rotate(8deg); opacity: 1; }
+}
+@keyframes garry-slide-in-left {
+  from { transform: scaleX(-1) translateX(50vmin) rotate(45deg); opacity: 0; }
+  to { transform: scaleX(-1) translateX(2vmin) rotate(8deg); opacity: 1; }
+}
+@keyframes garry-slide-in-bottom {
+  from { transform: translateY(60vmin) scale(0.5); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ============================================
+   导航条
+   ============================================ */
+
+.nav {
+  position: fixed;
+  bottom: 1.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1.5vmin;
+  padding: 1.2vmin 2vmin;
+  background: rgba(45, 48, 71, 0.85);
+  border-radius: 999px;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-md);
+}
+
+.nav-btn {
+  font-family: var(--font-display);
+  font-size: 24px;
+  padding: 1vmin 2.5vmin;
+  border: none;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--navy);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  min-width: 6vmin;
+  min-height: 6vmin;
+}
+.nav-btn:hover { transform: scale(1.05); }
+.nav-btn:active { transform: scale(0.95); }
+.nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.page-indicator {
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 22px;
+  min-width: 6vmin;
+  text-align: center;
+}
+
+/* ============================================
+   家长提示（默认隐藏，按 P 键显示）
+   ============================================ */
+
+.parent-tip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1.5vmin 4vmin;
+  background: rgba(45, 48, 71, 0.9);
+  color: var(--cream);
+  font-size: 14px;
+  font-family: var(--font-body);
+  text-align: center;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  z-index: 50;
+  border-top: 2px dashed var(--yellow);
+}
+.parent-tip.show { transform: translateY(0); }
+.parent-tip::before {
+  content: '👨‍👩‍👧 家长提示：';
+  font-weight: bold;
+  color: var(--yellow);
+  margin-right: 0.5em;
+}
+
+/* ============================================
+   音效按钮（每页右下角小喇叭，可重复点击播放）
+   ============================================ */
+
+.sound-btn {
+  position: absolute;
+  top: 3vmin;
+  right: 3vmin;
+  width: 8vmin;
+  height: 8vmin;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 0.4vmin solid var(--navy);
+  font-size: 4vmin;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 8;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s;
+}
+.sound-btn:active { transform: scale(0.9); }
+.sound-btn:hover { background: var(--yellow); }
+
+/* ============================================
+   通用动画类（JS 触发添加）
+   ============================================ */
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2vmin) rotate(-3deg); }
+  75% { transform: translateX(2vmin) rotate(3deg); }
+}
+.animate-shake { animation: shake 0.5s ease-in-out 3; }
+
+@keyframes flip-belly {
+  0% { transform: rotate(0deg) translateY(0); }
+  40% { transform: rotate(180deg) translateY(-3vmin); }
+  100% { transform: rotate(180deg) translateY(0); }
+}
+.animate-flip { animation: flip-belly 1.2s cubic-bezier(0.4, 1.6, 0.6, 1) forwards; }
+
+@keyframes pop-in {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.animate-pop { animation: pop-in 0.5s cubic-bezier(0.4, 1.6, 0.6, 1) forwards; }
+
+@keyframes burst {
+  0% { transform: scale(0) rotate(0deg); opacity: 1; }
+  100% { transform: scale(2.5) rotate(180deg); opacity: 0; }
+}
+
+@keyframes float-down {
+  0% { transform: translateY(-10vh) translateX(0) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translateY(50vh) translateX(3vmin) rotate(calc(var(--spin, 360deg) / 2)); }
+  100% { transform: translateY(110vh) translateX(-2vmin) rotate(var(--spin, 360deg)); opacity: 0.9; }
+}
+
+/* "咬一口" 星花特效 */
+.bite-burst {
+  position: absolute;
+  width: 30vmin;
+  height: 30vmin;
+  pointer-events: none;
+  z-index: 20;
+  font-family: var(--font-display);
+  color: var(--tomato);
+  font-size: 12vmin;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-shadow: 4px 4px 0 var(--yellow);
+  animation: burst 0.8s ease-out forwards;
+}
+
+/* 飘落小蛇（结语用） */
+.falling-snake {
+  position: absolute;
+  font-size: 6vmin;
+  top: -10vh;
+  animation: float-down 4s linear forwards;
+  pointer-events: none;
+  z-index: 22;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+.falling-snake.falling-animal {
+  border-radius: 50%;
+  overflow: hidden;
+  border: 0.6vmin solid white;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+}
+.falling-snake.falling-animal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 中心大爆炸 emoji */
+@keyframes big-burst {
+  0% { transform: translate(-50%,-50%) scale(0) rotate(0); opacity: 1; }
+  40% { transform: translate(-50%,-50%) scale(1.4) rotate(90deg); opacity: 1; }
+  100% { transform: translate(-50%,-50%) scale(2.5) rotate(180deg); opacity: 0; }
+}
+
+/* 弹出鼓励文字 */
+@keyframes pop-text {
+  0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+  30% { transform: scale(1.3) rotate(5deg); opacity: 1; }
+  60% { transform: scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: scale(0.8) translateY(-8vmin) rotate(0); opacity: 0; }
+}
+
+/* 闪光星 */
+@keyframes sparkle-flash {
+  0% { transform: scale(0) rotate(0); opacity: 0; }
+  30% { transform: scale(1.5) rotate(120deg); opacity: 1; }
+  100% { transform: scale(2) rotate(240deg); opacity: 0; }
+}
+
+/* 提示气泡（揭示真相用） */
+.reveal-bubble {
+  position: absolute;
+  background: white;
+  padding: 2vmin 3vmin;
+  border-radius: 3vmin;
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3vmin, 36px);
+  color: var(--navy);
+  border: 0.5vmin solid var(--navy);
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 15;
+  max-width: 35vmin;
+  text-align: center;
+}
+.reveal-bubble.show { opacity: 1; transform: scale(1); }
+.reveal-bubble .step-num {
+  display: inline-block;
+  background: var(--orange);
+  color: white;
+  width: 2em;
+  height: 2em;
+  line-height: 2em;
+  border-radius: 50%;
+  margin-right: 0.3em;
+  font-size: 0.8em;
+}
+
+/* 游戏选项卡片 */
+.game-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3vmin;
+  max-width: 80vmin;
+  z-index: 5;
+}
+.game-option {
+  background: white;
+  border: 0.5vmin solid var(--navy);
+  border-radius: 3vmin;
+  padding: 2vmin;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.5vmin, 40px);
+  text-align: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: var(--shadow-sm);
+  color: var(--navy);
+}
+.game-option:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.game-option:active { transform: translateY(0); }
+.game-option.correct { background: #B5E48C; border-color: #2E7D32; }
+.game-option.wrong { background: #FFC2C2; animation: shake 0.4s; }
+
+/* 视频卡片（用于第2页 Garry 介绍 + 各动物页） */
+.video-card {
+  position: relative;
+  border-radius: 4vmin;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  background: white;
+  padding: 1.2vmin;
+  border: 1vmin solid white;
+  max-width: 75vmin;
+  z-index: 5;
+  cursor: pointer;
+}
+
+/* ========== 各页独特进场动画 ========== */
+/* 玉米蛇 - 蛇行进场（左 → 右波浪） */
+.slide.active .enter-from-left { animation: enter-slither 1s cubic-bezier(0.4, 0, 0.2, 1) backwards; }
+@keyframes enter-slither {
+  0% { transform: translateX(-100vw) rotate(-15deg); opacity: 0; }
+  30% { transform: translateX(20vmin) rotate(8deg); opacity: 1; }
+  60% { transform: translateX(-8vmin) rotate(-4deg); }
+  85% { transform: translateX(3vmin) rotate(2deg); }
+  100% { transform: translateX(0) rotate(0); }
+}
+
+/* 加州王蛇 - 神秘缓慢爬入（淡入+缩放） */
+.slide.active .enter-creep { animation: enter-creep 1.4s ease-out backwards; }
+@keyframes enter-creep {
+  0% { transform: scale(0.3) rotate(-10deg); filter: blur(6px); opacity: 0; }
+  50% { filter: blur(2px); opacity: 0.7; }
+  100% { transform: scale(1) rotate(0); filter: blur(0); opacity: 1; }
+}
+
+/* 鬃狮蜥 - 跳进来 */
+.slide.active .enter-jump { animation: enter-jump 1s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+@keyframes enter-jump {
+  0% { transform: translateY(60vh) scale(0.3) rotate(15deg); opacity: 0; }
+  50% { transform: translateY(-3vh) scale(1.1) rotate(-5deg); }
+  75% { transform: translateY(2vh) scale(0.95); }
+  100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+}
+
+/* 守宫 - 从角落爬进来（吸盘式） */
+.slide.active .enter-crawl { animation: enter-crawl 1.1s cubic-bezier(0.5, 0, 0.5, 1) backwards; }
+@keyframes enter-crawl {
+  0% { transform: translate(-50vmin, -30vmin) rotate(-25deg) scale(0.5); opacity: 0; }
+  35% { transform: translate(-15vmin, -8vmin) rotate(-12deg) scale(0.85); opacity: 1; }
+  60% { transform: translate(5vmin, 3vmin) rotate(8deg) scale(1.02); }
+  85% { transform: translate(-2vmin, -1vmin) rotate(-3deg); }
+  100% { transform: translate(0, 0) rotate(0) scale(1); }
+}
+
+/* 蓝舌石龙子 - 从天而降 */
+.slide.active .enter-drop { animation: enter-drop 1s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+@keyframes enter-drop {
+  0% { transform: translateY(-80vh) rotate(-180deg); opacity: 0; }
+  60% { transform: translateY(3vh) rotate(15deg); opacity: 1; }
+  80% { transform: translateY(-2vh) rotate(-8deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+/* 被咬 - 摇晃震动登场 */
+.slide.active .enter-shake { animation: enter-shake 1.2s ease-out backwards; }
+@keyframes enter-shake {
+  0% { transform: scale(0); opacity: 0; }
+  30% { transform: scale(1.1); opacity: 1; }
+  40%, 60%, 80% { transform: scale(1.05) rotate(-4deg) translateX(-1vmin); }
+  50%, 70% { transform: scale(1.05) rotate(4deg) translateX(1vmin); }
+  100% { transform: scale(1) rotate(0) translateX(0); }
+}
+.video-card video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 50vmin;
+  border-radius: 2vmin;
+  object-fit: cover;
+}
+.video-toggle {
+  position: absolute;
+  bottom: 2.5vmin;
+  right: 2.5vmin;
+  width: 8vmin;
+  height: 8vmin;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.85);
+  border: 0.4vmin solid var(--navy);
+  font-size: 4vmin;
+  cursor: pointer;
+  z-index: 6;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.video-toggle:active { transform: scale(0.9); }
+.video-toggle:hover { background: var(--yellow); }
+
+/* 第一页：开场布局 */
+.intro-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4vmin;
+  z-index: 5;
+}
+
+/* 第10页：金句大字（z-index 30 让文字浮在撒花上面） */
+.quote {
+  font-family: 'Long Cang', var(--font-display);
+  font-size: clamp(56px, 12vmin, 180px);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--cream);
+  text-shadow: 0 4px 20px rgba(0,0,0,0.7), 0 0 30px rgba(45,48,71,0.9);
+  z-index: 30;
+  position: relative;
+  padding: 2vmin 4vmin;
+  background: rgba(45, 48, 71, 0.35);
+  border-radius: 4vmin;
+  backdrop-filter: blur(2px);
+}
+#page-10 .action-btn { z-index: 30; position: relative; }
+
+/* 第10页 哈蜜感悟前的小铺垫 + 落款 */
+.quote-context {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.2vmin, 40px);
+  color: var(--cream);
+  text-align: center;
+  z-index: 30;
+  position: relative;
+  padding: 1.5vmin 3vmin;
+  background: rgba(45, 48, 71, 0.45);
+  border-radius: 2vmin;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  line-height: 1.5;
+  max-width: 85vmin;
+}
+.quote-byline {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3vmin, 36px);
+  color: var(--yellow);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+  z-index: 30;
+  position: relative;
+}
+
+/* ============================================
+   提示快捷键的浮层（启动时显示3秒）
+   ============================================ */
+
+.hint-overlay {
+  position: fixed;
+  top: 1.5vmin;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(45, 48, 71, 0.85);
+  color: var(--cream);
+  padding: 1vmin 2vmin;
+  border-radius: 1vmin;
+  font-size: 14px;
+  z-index: 200;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  white-space: nowrap;
+}
+.hint-overlay.fade { opacity: 0; }
+
+/* 全屏隐藏导航条（沉浸模式） */
+:fullscreen .nav { opacity: 0.3; transition: opacity 0.3s; }
+:fullscreen .nav:hover { opacity: 1; }

@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# 中间产物（处理 Garry 头像时的临时文件）
+images/baike-*.jpg
+images/baike-*.png
+images/garry-cropped.png
+images/garry-tight.png
+images/garry-transparent.png
+images/garry-pawbert.png
+images/garry-scene.png
+images/garry-old-zootopia2-scene.png
+images/garry.svg
+
+# 素材清单（内部参考）
+素材清单.md
+
+# 旁白脚本（已弃用，user 选择不要 TTS）
+scripts/gen_tts.py
+audio/narr-*.mp3

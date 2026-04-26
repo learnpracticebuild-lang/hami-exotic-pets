@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,user-scalable=no">
+  <title>哈蜜的异宠馆探险记 —— 我和Garry的小伙伴们</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="slides-wrap">
+
+      <!-- ========== 第1页：开场 ========== -->
+      <section class="slide active" id="page-1" data-theme="cyan">
+        <div class="slide-inner">
+          <div class="garry-mascot center clickable" title="点我"></div>
+          <h1 class="title">嗨！我是<span class="keyword">哈蜜</span></h1>
+          <p class="subtitle">今天要给大家讲一个<br>关于<span class="keyword">蛇蛇</span>和我的故事 ✨</p>
+          <button class="action-btn pink" onclick="App.next()">开始啦！→</button>
+        </div>
+        <button class="sound-btn" data-sound="hello" title="再听一遍">🔊</button>
+        <div class="parent-tip">让哈蜜先大声打招呼："嗨大家好，我是哈蜜！" 等掌声后再点开始。</div>
+      </section>
+
+      <!-- ========== 第2页：为什么喜欢蛇蛇 ========== -->
+      <section class="slide" id="page-2" data-theme="orange">
+        <div class="slide-inner">
+          <h1 class="title">这就是 <span class="keyword">Garry</span>！</h1>
+          <div class="video-card">
+            <video id="garry-video" src="videos/garry-intro.mp4"
+                   poster="poster/garry-intro.jpg"
+                   muted autoplay loop playsinline preload="auto"></video>
+            <button class="video-toggle" id="garry-video-toggle" title="点一下听声音">🔇</button>
+          </div>
+          <p class="subtitle">是不是 <span class="keyword">超级酷</span>？所以我也想跟蛇蛇做朋友！</p>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">视频自动循环播放，点视频上的喇叭按钮可以解除静音听声音。引导小朋友说："这条蓝蛇就叫 Garry！"</div>
+      </section>
+
+      <!-- ========== 第3页：玉米蛇 ========== -->
+      <section class="slide enter-slither" id="page-3" data-theme="yellow">
+        <div class="slide-inner">
+          <h1 class="title">认识第一位 →<br><span class="keyword">玉米蛇</span></h1>
+          <div class="video-card enter-from-left">
+            <video src="videos/corn-snake.mp4" poster="photos/IMG_0673.jpg" muted autoplay loop playsinline preload="metadata"></video>
+            <button class="video-toggle" data-vid="corn-snake">🔇</button>
+          </div>
+          <p class="subtitle">花纹像<span class="keyword">玉米</span>一样 🌽 软软的，不咬人</p>
+          <div class="garry-mascot bottom-right"></div>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">让她说"玉米蛇身上的橙色和白色像一颗颗玉米粒"。背部摸起来很滑很凉。</div>
+      </section>
+
+      <!-- ========== 第4页：加州王蛇（埋伏笔） ========== -->
+      <section class="slide" id="page-4" data-theme="mint">
+        <div class="slide-inner">
+          <h1 class="title">这位是<br><span class="keyword">加州王蛇</span></h1>
+          <div class="video-card enter-creep">
+            <video src="videos/king-snake.mp4" poster="photos/IMG_0712.jpg" muted autoplay loop playsinline preload="metadata"></video>
+            <button class="video-toggle" data-vid="king-snake">🔇</button>
+          </div>
+          <p class="subtitle">悄悄告诉你 🤫<br>它是会吃<span class="keyword">别的蛇蛇</span>的小怪兽！</p>
+          <div class="garry-mascot bottom-left"></div>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">"王"就是因为它会吃其他蛇。这一页埋伏笔，第8页揭晓被咬的真相。让她故作神秘。</div>
+      </section>
+
+      <!-- ========== 第5页：鬃狮蜥（翻肚皮） ========== -->
+      <section class="slide" id="page-5" data-theme="orange">
+        <div class="slide-inner">
+          <h1 class="title"><span class="keyword">鬃狮蜥</span> 翻肚皮小能手</h1>
+          <div class="video-card enter-jump">
+            <video src="videos/bearded-dragon.mp4" poster="photos/IMG_0698.jpg" muted autoplay loop playsinline preload="metadata"></video>
+            <button class="video-toggle" data-vid="bearded-dragon">🔇</button>
+          </div>
+          <div class="photo-card flippable" id="lizard-photo" data-action="flip-belly" data-target="#lizard-photo" style="max-width:30vmin;max-height:22vmin">
+            <img src="photos/IMG_0698.jpg" alt="鬃狮蜥翻肚">
+          </div>
+          <button class="action-btn" data-action="flip-belly" data-target="#lizard-photo">👆 点我！让它翻过来</button>
+          <div class="garry-mascot bottom-right"></div>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">鬃狮蜥摊肚皮是在晒太阳取暖。点（或触屏戳一下）翻肚皮照片，会 180° 翻过来。</div>
+      </section>
+
+      <!-- ========== 第6页：守宫 ========== -->
+      <section class="slide" id="page-6" data-theme="mint">
+        <div class="slide-inner">
+          <h1 class="title">毛绒绒的<br><span class="keyword">守宫</span></h1>
+          <div class="video-card enter-crawl">
+            <video src="videos/gecko.mp4" poster="photos/IMG_0719.jpg" muted autoplay loop playsinline preload="metadata"></video>
+            <button class="video-toggle" data-vid="gecko">🔇</button>
+          </div>
+          <p class="subtitle">它的小手<span class="keyword">软软的</span>，会粘在我手上呢！</p>
+          <div class="garry-mascot bottom-right"></div>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">守宫脚趾有特殊吸盘，能吸在玻璃上。让她伸出手心模仿守宫趴住。</div>
+      </section>
+
+      <!-- ========== 第7页：蓝舌石龙子 ========== -->
+      <section class="slide" id="page-7" data-theme="sky">
+        <div class="slide-inner">
+          <h1 class="title"><span class="keyword">蓝舌石龙子</span> 真的有蓝舌头！</h1>
+          <div class="video-card enter-drop">
+            <video src="videos/blue-tongue.mp4" poster="photos/IMG_0683.jpg" muted autoplay loop playsinline preload="metadata"></video>
+            <button class="video-toggle" data-vid="blue-tongue">🔇</button>
+          </div>
+          <p class="subtitle">它一伸舌头 → <span class="keyword">蓝色的</span>！吓走坏蛋 💙</p>
+          <div class="garry-mascot bottom-left"></div>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">蓝舌头是它的防御招数，把鸟和狐狸吓跑。让她也吐一下舌头模仿。</div>
+      </section>
+
+      <!-- ========== 第8页：被咬！（重头戏） ========== -->
+      <section class="slide" id="page-8" data-theme="bite">
+        <div class="slide-inner">
+          <h1 class="title">啊！我被<br><span class="keyword">咬</span>了一口！</h1>
+          <div class="video-card enter-shake" data-action="bite" style="cursor:pointer">
+            <video src="videos/bite.mp4" poster="photos/IMG_0723.jpg" muted autoplay loop playsinline preload="metadata"></video>
+            <button class="video-toggle" data-vid="bite">🔇</button>
+          </div>
+
+          <div class="reveal-bubble" style="top:20%;left:5%">
+            <span class="step-num">1</span>我先摸了好几条蛇蛇 🐍
+          </div>
+          <div class="reveal-bubble" style="top:38%;right:5%">
+            <span class="step-num">2</span>手上有了"蛇蛇味" 👃
+          </div>
+          <div class="reveal-bubble" style="bottom:25%;right:8%">
+            <span class="step-num">3</span>王蛇以为<br>有好吃的来啦！😋
+          </div>
+
+          <button class="action-btn" data-action="reveal-truth">为什么会被咬？点我！</button>
+          <div class="garry-mascot bottom-right"></div>
+        </div>
+        <button class="sound-btn" data-sound="laugh">🔊</button>
+        <div class="parent-tip">先点照片触发"咬一口"特效，再点按钮按顺序揭晓三步真相。让她讲完后说"是不是很有趣？"</div>
+      </section>
+
+      <!-- ========== 第9页：互动游戏 ========== -->
+      <section class="slide" id="page-9" data-theme="pink">
+        <div class="slide-inner">
+          <h1 class="title">猜猜<span class="keyword">这是谁</span>？</h1>
+          <div class="photo-card" style="max-width:50vmin;max-height:30vmin">
+            <img src="photos/IMG_0696.jpg" alt="谜题">
+          </div>
+          <div class="game-options">
+            <div class="game-option" data-correct="false">玉米蛇</div>
+            <div class="game-option" data-correct="true">鬃狮蜥</div>
+            <div class="game-option" data-correct="false">守宫</div>
+            <div class="game-option" data-correct="false">蓝舌石龙子</div>
+          </div>
+          <div class="garry-mascot bottom-left"></div>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">让哈蜜当主持人："这是哪一只？请举手！" 答对的小朋友给个赞 👍。可换其他照片继续问。</div>
+      </section>
+
+      <!-- ========== 第10页：结语 ========== -->
+      <section class="slide" id="page-10" data-theme="navy">
+        <div class="slide-inner">
+          <p class="quote-context">没想到我会被王蛇咬一口～<br>但我玩得超开心，所以我想说：</p>
+          <h1 class="quote">人生充满意外<br>一切皆有可能</h1>
+          <p class="quote-byline">— 哈蜜的小感悟 ❤️</p>
+          <div class="garry-mascot bottom-right"></div>
+        </div>
+        <button class="sound-btn">🔊</button>
+        <div class="parent-tip">哈蜜的真实感悟（被咬后说的）。让她大声说，最后鞠躬。撒花会自动持续，无需点按钮。</div>
+      </section>
+
+    </div>
+
+    <!-- 导航条 -->
+    <nav class="nav">
+      <button class="nav-btn nav-prev" title="上一页 (←)">←</button>
+      <span class="page-indicator">1 / 10</span>
+      <button class="nav-btn nav-next" title="下一页 (→ / 空格)">→</button>
+      <button class="nav-btn nav-fullscreen" title="全屏 (F)">⛶</button>
+    </nav>
+
+    <div class="hint-overlay">
+      ← → 翻页 ｜ F 全屏 ｜ P 家长提示 ｜ R 重播动画 ｜ 1-9,0 直跳页
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
