@@ -102,8 +102,21 @@ const App = {
     const slide = this.slides[n - 1];
     const vid = slide && slide.querySelector('video');
     if (vid) {
-      // 延迟一点点，等动画进场后再播
-      setTimeout(() => vid.play().catch(() => {}), 300);
+      // 第2页 Garry 视频：尝试带声音播放（autoplay-with-sound 通常被浏览器拦截，
+      // 失败时降级到静音并保持可点击重播）
+      if (n === 2 && vid.id === 'garry-video') {
+        setTimeout(() => {
+          vid.muted = false;
+          vid.play().catch(() => {
+            // 浏览器拦截，降级静音播放，等待用户点击重播
+            vid.muted = true;
+            vid.play().catch(() => {});
+          });
+        }, 300);
+      } else {
+        // 其他页：保持静音循环
+        setTimeout(() => vid.play().catch(() => {}), 300);
+      }
     }
     // 每页独特入场音效（首次进入除外，避免被自动播放策略 block）
     if (!this._initialPage) {
@@ -225,17 +238,38 @@ const App = {
       });
     });
 
-    // 视频静音切换（每页都有）
+    // 视频右下角按钮：第2页是"重播"（↻），其他页是"静音切换"（🔇/🔊）
     document.querySelectorAll('.video-toggle').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const v = btn.parentElement.querySelector('video');
         if (!v) return;
-        v.muted = !v.muted;
-        btn.textContent = v.muted ? '🔇' : '🔊';
-        if (!v.muted) v.play().catch(() => {});
+        if (v.id === 'garry-video') {
+          // 重播：从头开始放，带声音
+          v.muted = false;
+          v.currentTime = 0;
+          v.play().catch(() => {});
+        } else {
+          // 其他页静音切换
+          v.muted = !v.muted;
+          btn.textContent = v.muted ? '🔇' : '🔊';
+          if (!v.muted) v.play().catch(() => {});
+        }
       });
     });
+
+    // 第2页 - 视频卡片整个区域点击都能重播
+    const garryCard = document.getElementById('garry-video-card');
+    if (garryCard) {
+      garryCard.addEventListener('click', (e) => {
+        // 不要双触发：toggle 按钮点击时已 stopPropagation
+        const v = document.getElementById('garry-video');
+        if (!v) return;
+        v.muted = false;
+        v.currentTime = 0;
+        v.play().catch(() => {});
+      });
+    }
 
     // Garry 点击互动 - 任意 .garry-mascot 都能点
     document.querySelectorAll('.garry-mascot').forEach(g => {
