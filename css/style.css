@@ -898,3 +898,67 @@ html, body {
 /* 全屏隐藏导航条（沉浸模式） */
 :fullscreen .nav { opacity: 0.3; transition: opacity 0.3s; }
 :fullscreen .nav:hover { opacity: 1; }
+
+/* ============================================
+   移动端竖屏适配（手机扫码看时不再被 16:9 黑边压扁）
+   电视/平板横屏不受影响
+   ============================================ */
+@media (orientation: portrait) and (max-aspect-ratio: 3/4) {
+  #stage { background: var(--cream); }
+  #slides-wrap {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+  .slide-inner {
+    padding: 6vmin 4vmin 16vmin 4vmin;
+    justify-content: flex-start;
+    gap: 3vmin;
+  }
+  .title { font-size: clamp(36px, 8.5vmin, 80px); margin-top: 4vmin; }
+  .subtitle { font-size: clamp(18px, 4.2vmin, 36px); }
+  .video-card {
+    max-width: 92vmin;
+    width: 92vmin;
+  }
+  .video-card video {
+    max-height: 50vh;
+    width: 100%;
+  }
+  .photo-card {
+    max-width: 80vmin;
+    max-height: 50vh;
+  }
+  .photo-card img {
+    max-height: 48vh;
+    object-fit: contain;
+  }
+  .game-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 3vmin;
+  }
+  .game-option { font-size: clamp(18px, 5vmin, 32px); padding: 3vmin 1.5vmin; }
+  .action-btn { font-size: clamp(20px, 5vmin, 36px); padding: 2.5vmin 5vmin; }
+  /* Garry 角落小一点 */
+  .garry-mascot { width: 24vmin; height: 14vmin; }
+  .garry-mascot.center { width: 60vmin; height: 34vmin; }
+  .garry-mascot.huge { width: 70vmin; height: 40vmin; }
+  /* 揭示气泡换成顶部/底部固定位置（避免覆盖文本） */
+  #page-8 .reveal-bubble {
+    position: relative;
+    top: auto !important; left: auto !important;
+    right: auto !important; bottom: auto !important;
+    max-width: 90vmin;
+    margin: 1vmin auto;
+  }
+  /* quote 字号小一点 */
+  .quote { font-size: clamp(40px, 10vmin, 100px); }
+  .quote-context { font-size: clamp(15px, 3.6vmin, 28px); }
+  .quote-byline { font-size: clamp(14px, 3.4vmin, 26px); }
+  /* 提示条隐藏 */
+  .hint-overlay { display: none; }
+  /* 导航条更紧凑 */
+  .nav { gap: 1vmin; padding: 1.5vmin 2vmin; }
+  .nav-btn { font-size: 20px; padding: 1.5vmin 3vmin; }
+  .page-indicator { font-size: 18px; }
+}
