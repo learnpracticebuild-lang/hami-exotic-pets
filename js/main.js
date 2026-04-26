@@ -109,6 +109,8 @@ const App = {
     if (!this._initialPage) {
       setTimeout(() => AudioManager.play(`enter-${n}`), 200);
     }
+    // 启动该页 Garry 气泡台词（每页有 Garry 都会跑）
+    if (slide) this.startGarryBubbles(slide);
     // Page 9: reset game every time
     if (n === 9) {
       document.querySelectorAll('#page-9 .game-option').forEach(o => {
@@ -235,17 +237,86 @@ const App = {
       });
     });
 
-    // Garry 点击互动（第1、2页）
-    document.querySelectorAll('.garry-mascot.clickable').forEach(g => {
-      g.style.pointerEvents = 'auto';
-      g.style.cursor = 'pointer';
-      g.addEventListener('click', () => {
-        g.classList.remove('animate-shake');
-        void g.offsetWidth;
-        g.classList.add('animate-shake');
-        AudioManager.play('hiss');
+    // Garry 点击互动 - 任意 .garry-mascot 都能点
+    document.querySelectorAll('.garry-mascot').forEach(g => {
+      g.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.garryReact(g);
       });
     });
+  },
+
+  // ===== Garry 互动：随机点击反应 + 周期性气泡台词 =====
+  _garryReactClasses: ['react-spin', 'react-jump', 'react-wiggle', 'react-peek'],
+  _garryReactSounds: ['hiss', 'laugh', 'chirp', 'ding', 'fanfare'],
+  _garryBubbleTimer: null,
+
+  garryReact(g) {
+    // 清除旧反应类
+    this._garryReactClasses.forEach(c => g.classList.remove(c));
+    void g.offsetWidth;
+    // 随机挑一个反应
+    const cls = this._garryReactClasses[Math.floor(Math.random() * this._garryReactClasses.length)];
+    g.classList.add(cls);
+    // 配音随机
+    AudioManager.play(this._garryReactSounds[Math.floor(Math.random() * this._garryReactSounds.length)]);
+    // 80% 概率冒一句台词
+    if (Math.random() < 0.8) {
+      const lines = [
+        '嘿嘿~', '看我酷吗', '嘶嘶~', '哈哈哈！', '摸我呀',
+        '吓到你啦！', '我超帅！', '哇~', '看这里！', '😎',
+        '好玩好玩', '你好呀', '嘻嘻'
+      ];
+      this._showGarryBubble(g, lines[Math.floor(Math.random() * lines.length)]);
+    }
+    setTimeout(() => this._garryReactClasses.forEach(c => g.classList.remove(c)), 1000);
+  },
+
+  _showGarryBubble(g, text) {
+    const wrap = document.getElementById('slides-wrap');
+    if (!wrap) return;
+    const bubble = document.createElement('div');
+    bubble.className = 'garry-bubble';
+    bubble.textContent = text;
+    // 定位到 Garry 上方 + 偏右一点
+    const rect = g.getBoundingClientRect();
+    const wrapRect = wrap.getBoundingClientRect();
+    const left = rect.left - wrapRect.left + rect.width * 0.3;
+    const top = rect.top - wrapRect.top - 5;
+    bubble.style.left = left + 'px';
+    bubble.style.top = top + 'px';
+    bubble.style.transform = 'translateY(-100%)';
+    wrap.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 2100);
+  },
+
+  // 进入新页时启动该页 Garry 周期性气泡
+  startGarryBubbles(slide) {
+    if (this._garryBubbleTimer) clearInterval(this._garryBubbleTimer);
+    const garrys = slide.querySelectorAll('.garry-mascot');
+    if (!garrys.length) return;
+    // 每页不同的台词集（更切题）
+    const linesByPage = {
+      1: ['嗨~', '哈喽！', '嘶嘶~', '是我！'],
+      2: ['看我帅不！', '嘿嘿', '我是 Garry', '酷吧？', '😎'],
+      3: ['玉米蛇！', '它好乖', '嘶嘶~'],
+      4: ['嘶~~ 神秘', '小心哦', '嘿嘿', '别怕'],
+      5: ['翻肚啦！', '哈哈哈', '蜥蜴小弟'],
+      6: ['软软的~', '小可爱'],
+      7: ['蓝舌头！', '哇'],
+      8: ['啊哦！', '吓我一跳！', '不怕不怕', '加油！'],
+      9: ['猜猜看~', '嘿嘿', '答对啦？'],
+      10: ['爱你们！', '谢谢~', '撒花！', '🎉', '哈蜜真棒！'],
+    };
+    const pageNum = parseInt(slide.id.replace('page-', ''), 10);
+    const lines = linesByPage[pageNum] || ['嘿嘿', '嘶嘶'];
+    const tick = () => {
+      const g = garrys[Math.floor(Math.random() * garrys.length)];
+      this._showGarryBubble(g, lines[Math.floor(Math.random() * lines.length)]);
+    };
+    // 进入 1.5 秒后冒第一个，之后每 4-7 秒冒一个
+    setTimeout(tick, 1500);
+    this._garryBubbleTimer = setInterval(tick, 4500 + Math.random() * 2500);
   },
 
   triggerBite(target) {
